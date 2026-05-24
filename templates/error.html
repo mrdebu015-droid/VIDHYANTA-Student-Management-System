@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="text-align:center; padding:50px;">
+    <h1 style="color:red;">Oops! Something went wrong.</h1>
+    <p>{{ message or "An unexpected error occurred. Please try again later." }}</p>
+    <a href="{{ url_for('index') }}" style="text-decoration:none; color:blue;">Return to Home</a>
+</div>
+{% endblock %}

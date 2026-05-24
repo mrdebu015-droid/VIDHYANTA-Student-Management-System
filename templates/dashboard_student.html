@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-1">Welcome back, {{ username }}! 👋</h2>
+                            <p class="mb-0 opacity-75">Here's your personalized learning dashboard</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex justify-content-end">
+                                <div class="me-3">
+                                    <h4 class="mb-0">{{ stats.total_courses }}</h4>
+                                    <small>Active Courses</small>
+                                </div>
+                                <div class="me-3">
+                                    <h4 class="mb-0">{{ stats.total_assignments }}</h4>
+                                    <small>Assignments</small>
+                                </div>
+                                <div>
+                                    <h4 class="mb-0">{{ stats.pending_assignments }}</h4>
+                                    <small>Pending</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Stats Dashboard -->
+    <div class="row g-4 mb-4">
+        <!-- Academic Progress -->
+        <div class="col-md-3 col-sm-6">
+            <div class="card stats-card h-100">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-graduation-cap fa-3x text-white"></i>
+                    </div>
+                    <h3 class="text-white">{{ stats.total_courses }}</h3>
+                    <p class="text-white-50 mb-3">Active Courses</p>
+                    <a href="{{ url_for('courses') }}" class="btn btn-light btn-sm">View Courses</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Assignment Tracker -->
+        <div class="col-md-3 col-sm-6">
+            <div class="card stats-card h-100">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-tasks fa-3x text-white"></i>
+                    </div>
+                    <h3 class="text-white">{{ stats.total_assignments }}</h3>
+                    <p class="text-white-50 mb-3">Total Assignments</p>
+                    <a href="{{ url_for('assignments_student') }}" class="btn btn-light btn-sm">View All</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pending Work -->
+        <div class="col-md-3 col-sm-6">
+            <div class="card stats-card h-100">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-clock fa-3x text-white"></i>
+                    </div>
+                    <h3 class="text-white">{{ stats.pending_assignments }}</h3>
+                    <p class="text-white-50 mb-3">Pending Submissions</p>
+                    <a href="{{ url_for('assignments_student') }}" class="btn btn-warning btn-sm">Submit Now</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Grade Performance -->
+        <div class="col-md-3 col-sm-6">
+            <div class="card stats-card h-100">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-chart-line fa-3x text-white"></i>
+                    </div>
+                    <h3 class="text-white">{{ stats.graded_assignments }}</h3>
+                    <p class="text-white-50 mb-3">Graded Assignments</p>
+                    <a href="{{ url_for('grades') }}" class="btn btn-success btn-sm">View Grades</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Content -->
+    <div class="row g-4">
+        <!-- Left Column -->
+        <div class="col-lg-8">
+            <!-- Upcoming Deadlines -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">📅 Upcoming Deadlines</h5>
+                    <a href="{{ url_for('schedule') }}" class="btn btn-sm btn-outline-primary">View Calendar</a>
+                </div>
+                <div class="card-body">
+                    {% if assignments %}
+                    <div class="list-group list-group-flush">
+                        {% for assignment in assignments[:5] %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <h6 class="mb-1">{{ assignment.title }}</h6>
+                                <small class="text-muted">{{ assignment.course }} • Due: {{ assignment.due_date.strftime('%Y-%m-%d') if assignment.due_date else 'N/A' }}</small>
+                                {% if assignment.file_path %}
+                                <div class="mt-1">
+                                    <a href="{{ url_for('download_assignment_attachment', assignment_id=assignment._id, download=0) }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill">
+                                        <i class="fas fa-file-download me-1"></i>Assignment file
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex align-items-center flex-wrap gap-1">
+                                {% if assignment.graded %}
+                                    <span class="badge rounded-pill badge-status-graded">Graded</span>
+                                {% elif assignment.submitted %}
+                                    <span class="badge rounded-pill badge-status-submitted">Submitted</span>
+                                {% else %}
+                                    <span class="badge rounded-pill badge-status-pending text-dark">Pending</span>
+                                {% endif %}
+                                <a href="{{ url_for('assignments_student') }}" class="btn btn-sm btn-outline-primary rounded-pill">Open</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No upcoming deadlines</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Grades -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 Recent Grades</h5>
+                </div>
+                <div class="card-body">
+                    {% if grades %}
+                    <div class="row">
+                        {% for grade in grades[:4] %}
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center p-3 border rounded">
+                                <div class="me-3">
+                                    <div class="bg-{% if grade.grade >= 90 %}success{% elif grade.grade >= 80 %}primary{% elif grade.grade >= 70 %}warning{% else %}danger{% endif %} text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                        <strong>{{ grade.grade }}%</strong>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">{{ grade.assignment_title or 'Assignment' }}</h6>
+                                    <small class="text-muted">{{ grade.course or 'Course' }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No grades yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Study Analytics -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📈 Study Analytics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Assignment Completion Rate</h6>
+                            <div class="progress mb-3">
+                                <div class="progress-bar bg-success" style="width: {{ (stats.graded_assignments / stats.total_assignments * 100) if stats.total_assignments > 0 else 0 }}%"></div>
+                            </div>
+                            <small class="text-muted">{{ stats.graded_assignments }} of {{ stats.total_assignments }} completed</small>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Course Progress</h6>
+                            <div class="progress mb-3">
+                                <div class="progress-bar bg-primary" style="width: 75%"></div>
+                            </div>
+                            <small class="text-muted">{{ stats.total_courses }} active courses</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">⚡ Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('assignments_student') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Submit Assignment
+                        </a>
+                        <a href="{{ url_for('grades') }}" class="btn btn-success">
+                            <i class="fas fa-chart-bar me-2"></i>View Grades
+                        </a>
+                        <a href="{{ url_for('messages') }}" class="btn btn-info">
+                            <i class="fas fa-envelope me-2"></i>Messages
+                        </a>
+                        <a href="{{ url_for('resources') }}" class="btn btn-warning">
+                            <i class="fas fa-download me-2"></i>Resources
+                        </a>
+                        <a href="{{ url_for('schedule') }}" class="btn btn-secondary">
+                            <i class="fas fa-calendar me-2"></i>Schedule
+                        </a>
+                        <a href="{{ url_for('student_analytics') }}" class="btn btn-info">
+                            <i class="fas fa-chart-bar me-2"></i>Analytics
+                        </a>
+                        <a href="{{ url_for('student_planner') }}" class="btn btn-dark">
+                            <i class="fas fa-tasks me-2"></i>Study Planner
+                        </a>
+                        <a href="{{ url_for('student_achievements') }}" class="btn btn-warning">
+                            <i class="fas fa-trophy me-2"></i>Achievements
+                        </a>
+                        <a href="{{ url_for('student_notes') }}" class="btn btn-success">
+                            <i class="fas fa-sticky-note me-2"></i>Notes
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Study Progress -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">📈 Study Progress</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Assignments Completed</span>
+                            <span>{{ stats.graded_assignments }}/{{ stats.total_assignments }}</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: {{ (stats.graded_assignments / stats.total_assignments * 100) if stats.total_assignments > 0 else 0 }}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Course Progress</span>
+                            <span>{{ stats.total_courses }} courses</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Attendance Rate</span>
+                            <span>95%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" style="width: 95%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">🔔 Recent Notifications</h5>
+                </div>
+                <div class="card-body">
+                    {% if notifications %}
+                    <div class="list-group list-group-flush">
+                        {% for notification in notifications[:3] %}
+                        <div class="list-group-item px-0">
+                            <div class="d-flex">
+                                <div class="me-3">
+                                    <i class="fas fa-bell text-primary"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">{{ notification.title or 'Notification' }}</h6>
+                                    <small class="text-muted">{{ notification.message[:50] }}...</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-bell-slash fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">No new notifications</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Study Tips -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">💡 Study Tips</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item px-0">
+                            <h6 class="mb-1">📚 Stay Organized</h6>
+                            <small class="text-muted">Keep track of all your assignments and deadlines</small>
+                        </div>
+                        <div class="list-group-item px-0">
+                            <h6 class="mb-1">⏰ Time Management</h6>
+                            <small class="text-muted">Start assignments early to avoid last-minute stress</small>
+                        </div>
+                        <div class="list-group-item px-0">
+                            <h6 class="mb-1">🎯 Set Goals</h6>
+                            <small class="text-muted">Break large tasks into smaller, manageable chunks</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stats-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    transition: transform 0.3s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-5px);
+}
+
+.card {
+    border: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+}
+
+.progress {
+    height: 8px;
+    border-radius: 10px;
+}
+
+.progress-bar {
+    border-radius: 10px;
+}
+
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #eee;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+</style>
+{% endblock %}

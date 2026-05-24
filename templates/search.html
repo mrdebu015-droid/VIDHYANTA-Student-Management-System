@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h2 class="mb-0"><i class="fas fa-search me-2"></i>Search</h2>
+        <a href="{{ url_for('teacher_dashboard') if session.get('role') == 'teacher' else url_for('student_dashboard') }}" class="btn btn-outline-secondary rounded-pill">Back</a>
+    </div>
+
+    <form method="get" class="card mb-4">
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label small text-muted">Query</label>
+                <input type="search" name="q" class="form-control" placeholder="Search…" value="{{ query }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small text-muted">Scope</label>
+                <select name="type" class="form-select">
+                    <option value="all" {% if type_filter == 'all' %}selected{% endif %}>Everything</option>
+                    {% if session.get('role') == 'teacher' %}
+                    <option value="students" {% if type_filter == 'students' %}selected{% endif %}>Students only</option>
+                    {% endif %}
+                    <option value="assignments" {% if type_filter == 'assignments' %}selected{% endif %}>Assignments only</option>
+                    <option value="courses" {% if type_filter == 'courses' %}selected{% endif %}>Courses only</option>
+                    <option value="messages" {% if type_filter == 'messages' %}selected{% endif %}>Messages only</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-gradient rounded-pill w-100"><i class="fas fa-search me-1"></i>Go</button>
+            </div>
+        </div>
+    </form>
+
+    {% if query %}
+    <div class="alert alert-info rounded-4">Results for “{{ query }}”</div>
+    {% endif %}
+
+    <div class="row g-4">
+        {% if results.students %}
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header fw-semibold"><i class="fas fa-users me-2"></i>Students ({{ results.students|length }})</div>
+                <div class="card-body">
+                    {% for student in results.students %}
+                    <div class="d-flex justify-content-between border-bottom py-2">
+                        <div>
+                            <strong>{{ student.name or student.username }}</strong><br>
+                            <small class="text-muted">{{ student.username }}</small>
+                        </div>
+                        <span class="badge bg-primary rounded-pill align-self-center">Student</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if results.assignments %}
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header fw-semibold"><i class="fas fa-tasks me-2"></i>Assignments ({{ results.assignments|length }})</div>
+                <div class="card-body">
+                    {% for assignment in results.assignments %}
+                    <div class="d-flex justify-content-between border-bottom py-2">
+                        <div>
+                            <strong>{{ assignment.title }}</strong><br>
+                            <small class="text-muted">{{ assignment.course }} · Due {{ assignment.due_date.strftime('%Y-%m-%d') if assignment.due_date else '—' }}</small>
+                        </div>
+                        <span class="badge badge-status-pending text-dark rounded-pill align-self-center">{{ assignment.get('status', 'pending') }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if results.courses %}
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header fw-semibold"><i class="fas fa-book me-2"></i>Courses ({{ results.courses|length }})</div>
+                <div class="card-body">
+                    {% for course in results.courses %}
+                    <div class="d-flex justify-content-between border-bottom py-2">
+                        <div>
+                            <strong>{{ course.name }}</strong><br>
+                            <small class="text-muted">Teacher: {{ course.teacher }}</small>
+                        </div>
+                        <span class="badge bg-info rounded-pill align-self-center">Course</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if results.messages %}
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header fw-semibold"><i class="fas fa-envelope me-2"></i>Messages ({{ results.messages|length }})</div>
+                <div class="card-body">
+                    {% for message in results.messages %}
+                    <div class="border-bottom py-2">
+                        <strong>{{ message.subject }}</strong><br>
+                        <small class="text-muted">{{ message.sender }} → {{ message.recipient }} · {{ message.sent_on.strftime('%Y-%m-%d') if message.sent_on else '' }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if not query %}
+    <div class="alert alert-light border rounded-4 text-center mt-3">Enter a search term and choose a scope.</div>
+    {% elif not results.students and not results.assignments and not results.courses and not results.messages %}
+    <div class="alert alert-warning rounded-4 mt-3">No matches.</div>
+    {% endif %}
+</div>
+{% endblock %}

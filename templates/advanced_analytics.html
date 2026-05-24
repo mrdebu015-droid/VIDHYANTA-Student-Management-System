@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Advanced Analytics - Student Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0 text-gray-800">
+                    <i class="fas fa-chart-line me-2"></i>Advanced Analytics Dashboard
+                </h1>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary" onclick="exportAnalytics()">
+                        <i class="fas fa-download me-1"></i>Export Data
+                    </button>
+                    <button type="button" class="btn btn-outline-success" onclick="refreshAnalytics()">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Performance Analytics -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-graduation-cap me-2"></i>Course Performance Analytics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Course Name</th>
+                                    <th>Average Grade</th>
+                                    <th>Attendance Rate</th>
+                                    <th>Total Assignments</th>
+                                    <th>Graded Assignments</th>
+                                    <th>Performance Trend</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for course in course_analytics %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ course.name }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if course.avg_grade >= 85 %}bg-success{% elif course.avg_grade >= 75 %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ course.avg_grade }}%
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="width: 100px;">
+                                            <div class="progress-bar {% if course.attendance_rate >= 90 %}bg-success{% elif course.attendance_rate >= 80 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                 role="progressbar" style="width: {{ course.attendance_rate }}%">
+                                                {{ course.attendance_rate }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ course.total_assignments }}</td>
+                                    <td>{{ course.total_grades }}</td>
+                                    <td>
+                                        <i class="fas fa-arrow-up text-success"></i>
+                                        <span class="text-success">+5.2%</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Cluster Analysis -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-users me-2"></i>AI-Powered Student Cluster Analysis
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if clusters.clusters %}
+                        <div class="row">
+                            {% for cluster_id, cluster_data in clusters.clusters.items() %}
+                            <div class="col-md-4 mb-3">
+                                <div class="card border-{% if 'High Performers' in cluster_data.characteristics %}success{% elif 'Good Performers' in cluster_data.characteristics %}warning{% else %}danger{% endif %}">
+                                    <div class="card-header bg-{% if 'High Performers' in cluster_data.characteristics %}success{% elif 'Good Performers' in cluster_data.characteristics %}warning{% else %}danger{% endif %} text-white">
+                                        <h6 class="mb-0">Cluster {{ cluster_id }}</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ cluster_data.characteristics[0] }}</h6>
+                                        <p class="card-text">
+                                            <strong>Students:</strong> {{ cluster_data.students|length }}<br>
+                                            <strong>Avg Grade:</strong> {{ "%.1f"|format(cluster_data.avg_grade) }}%<br>
+                                            <strong>Avg Attendance:</strong> {{ "%.1f"|format(cluster_data.avg_attendance * 100) }}%
+                                        </p>
+                                        <div class="mt-2">
+                                            {% for characteristic in cluster_data.characteristics %}
+                                            <span class="badge bg-secondary me-1">{{ characteristic }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">{{ clusters.message }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Charts -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Grade Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="gradeDistributionChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-area me-2"></i>Attendance Trends
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="attendanceTrendChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Grade Distribution Chart
+const gradeCtx = document.getElementById('gradeDistributionChart').getContext('2d');
+new Chart(gradeCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['A (90-100)', 'B (80-89)', 'C (70-79)', 'D (60-69)', 'F (Below 60)'],
+        datasets: [{
+            data: [25, 35, 20, 15, 5],
+            backgroundColor: [
+                '#28a745',
+                '#ffc107',
+                '#17a2b8',
+                '#fd7e14',
+                '#dc3545'
+            ],
+            borderWidth: 2,
+            borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Attendance Trend Chart
+const attendanceCtx = document.getElementById('attendanceTrendChart').getContext('2d');
+new Chart(attendanceCtx, {
+    type: 'line',
+    data: {
+        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+        datasets: [{
+            label: 'Attendance Rate (%)',
+            data: [85, 88, 92, 89, 94, 91],
+            borderColor: '#ffc107',
+            backgroundColor: 'rgba(255, 193, 7, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
+        },
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+
+function exportAnalytics() {
+    // Implementation for exporting analytics data
+    alert('Export functionality will be implemented');
+}
+
+function refreshAnalytics() {
+    location.reload();
+}
+</script>
+{% endblock %}

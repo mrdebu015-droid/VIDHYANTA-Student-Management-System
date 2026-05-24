@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        font-family: 'Poppins', sans-serif;
+    }
+    .login-card {
+        border-radius: 20px;
+        background: #fff;
+        padding: 40px;
+        box-shadow: 0px 10px 25px rgba(0,0,0,0.2);
+        transition: transform 0.3s ease;
+    }
+    .login-card:hover {
+        transform: translateY(-5px);
+    }
+    .form-control, .form-select {
+        border-radius: 10px;
+    }
+    .btn-custom {
+        border-radius: 10px;
+        background: linear-gradient(90deg, #6a11cb, #2575fc);
+        border: none;
+        transition: all 0.3s ease;
+        color: white;
+        font-weight: 500;
+    }
+    .btn-custom:hover {
+        background: linear-gradient(90deg, #2575fc, #6a11cb);
+        transform: scale(1.02);
+    }
+    .btn-custom:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+    .title {
+        font-weight: 700;
+        color: #333;
+    }
+    .small-text {
+        font-size: 0.9rem;
+        color: #777;
+    }
+</style>
+
+<div class="d-flex justify-content-center align-items-center vh-100">
+    <div class="login-card" style="max-width: 420px; width: 100%;">
+        <h2 class="text-center mb-4 title">Welcome Back 👋</h2>
+        <p class="text-center small-text mb-4">Login to access your dashboard</p>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Login Form -->
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="mb-3">
+                <label class="form-label">👤 Username</label>
+                <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">🔒 Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">🎓 Role</label>
+                <select name="role" class="form-select" required>
+                    <option value="" disabled selected>Select Role</option>
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-custom w-100">Login</button>
+        </form>
+
+        <!-- Extra options -->
+        <div class="text-center mt-3">
+            <p class="mb-1 small-text">Don’t have an account? 
+                <a href="{{ url_for('register') }}" class="fw-bold text-decoration-none">Register</a>
+            </p>
+            <p class="small-text">Having trouble? Contact your admin.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

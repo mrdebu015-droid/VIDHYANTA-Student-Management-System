@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Notifications</h2>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% if notifications %}
+    <div class="list-group">
+        {% for notif in notifications %}
+        <div class="list-group-item list-group-item-action flex-column align-items-start mb-2 shadow-sm">
+            <div class="d-flex w-100 justify-content-between">
+                <h5 class="mb-1">{{ notif.title }}</h5>
+                <small>{{ notif.date.strftime('%d-%m-%Y %H:%M') }}</small>
+            </div>
+            <p class="mb-1">{{ notif.message }}</p>
+            {% if notif.link %}
+            <a href="{{ notif.link }}" class="btn btn-sm btn-primary mt-2">View Details</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-warning">No notifications available.</div>
+    {% endif %}
+
+</div>
+{% endblock %}

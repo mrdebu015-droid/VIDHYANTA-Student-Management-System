@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}My Analytics{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📊 My Analytics</h2>
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- Performance Overview -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
+                    <h3 class="text-primary">{{ avg_grade }}%</h3>
+                    <p class="text-muted">Average Grade</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-trending-up fa-3x text-success mb-3"></i>
+                    <h3 class="text-success">{{ grade_trend.title() }}</h3>
+                    <p class="text-muted">Grade Trend</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-user-check fa-3x text-info mb-3"></i>
+                    <h3 class="text-info">{{ attendance_rate }}%</h3>
+                    <p class="text-muted">Attendance Rate</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-tasks fa-3x text-warning mb-3"></i>
+                    <h3 class="text-warning">{{ study_habits.completion_rate }}%</h3>
+                    <p class="text-muted">Completion Rate</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grade Distribution -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📈 Grade Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-2">
+                            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 50px; height: 50px;">
+                                <strong>{{ grade_distribution.A }}</strong>
+                            </div>
+                            <small>A (90-100)</small>
+                        </div>
+                        <div class="col-2">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 50px; height: 50px;">
+                                <strong>{{ grade_distribution.B }}</strong>
+                            </div>
+                            <small>B (80-89)</small>
+                        </div>
+                        <div class="col-2">
+                            <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 50px; height: 50px;">
+                                <strong>{{ grade_distribution.C }}</strong>
+                            </div>
+                            <small>C (70-79)</small>
+                        </div>
+                        <div class="col-2">
+                            <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 50px; height: 50px;">
+                                <strong>{{ grade_distribution.D }}</strong>
+                            </div>
+                            <small>D (60-69)</small>
+                        </div>
+                        <div class="col-2">
+                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 50px; height: 50px;">
+                                <strong>{{ grade_distribution.F }}</strong>
+                            </div>
+                            <small>F (0-59)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📊 Study Habits</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Assignments Completed</span>
+                            <span>{{ study_habits.assignments_completed }}/{{ study_habits.total_assignments }}</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: {{ study_habits.completion_rate }}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Average Grade</span>
+                            <span>{{ study_habits.avg_grade }}%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" style="width: {{ study_habits.avg_grade }}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Attendance Rate</span>
+                            <span>{{ study_habits.attendance_rate }}%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" style="width: {{ study_habits.attendance_rate }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Grades -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📝 Recent Grades</h5>
+                </div>
+                <div class="card-body">
+                    {% if student_grades %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Assignment</th>
+                                    <th>Grade</th>
+                                    <th>Feedback</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for grade in student_grades[:10] %}
+                                <tr>
+                                    <td>{{ grade.assignment_title or 'Assignment' }}</td>
+                                    <td>
+                                        <span class="badge {% if grade.grade >= 90 %}bg-success{% elif grade.grade >= 80 %}bg-primary{% elif grade.grade >= 70 %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ grade.grade }}%
+                                        </span>
+                                    </td>
+                                    <td>{{ grade.feedback or 'No feedback' }}</td>
+                                    <td>{{ grade.graded_on.strftime('%Y-%m-%d') if grade.graded_on else 'N/A' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No grades available yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

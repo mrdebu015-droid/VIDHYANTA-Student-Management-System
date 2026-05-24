@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="mb-1"><i class="fas fa-chalkboard-teacher me-2 text-primary"></i>Welcome, {{ username }}</h2>
+            <p class="text-muted mb-0">Overview, submissions, and attendance</p>
+        </div>
+        <a href="{{ url_for('export_data') }}" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="fas fa-download me-1"></i>Export</a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card h-100 text-center glass-card-hover">
+                <div class="card-body">
+                    <i class="fas fa-book fa-2x text-primary mb-2"></i>
+                    <h5 class="card-title">Courses</h5>
+                    <p class="display-6 fw-bold">{{ stats.total_courses }}</p>
+                    <a href="{{ url_for('courses') }}" class="btn btn-gradient btn-sm rounded-pill">Manage</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card h-100 text-center glass-card-hover">
+                <div class="card-body">
+                    <i class="fas fa-tasks fa-2x text-info mb-2"></i>
+                    <h5 class="card-title">Assignments</h5>
+                    <p class="display-6 fw-bold">{{ stats.total_assignments }}</p>
+                    <a href="{{ url_for('assignments') }}" class="btn btn-gradient btn-sm rounded-pill">Manage</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card h-100 text-center glass-card-hover">
+                <div class="card-body">
+                    <i class="fas fa-hourglass-half fa-2x text-warning mb-2"></i>
+                    <h5 class="card-title">Pending</h5>
+                    <p class="display-6 fw-bold">{{ stats.pending_submissions }}</p>
+                    <a href="{{ url_for('grades') }}" class="btn btn-warning btn-sm rounded-pill text-dark">Grade</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card h-100 text-center glass-card-hover">
+                <div class="card-body">
+                    <i class="fas fa-bell fa-2x text-success mb-2"></i>
+                    <h5 class="card-title">Alerts</h5>
+                    <p class="display-6 fw-bold">{{ stats.notifications }}</p>
+                    <a href="{{ url_for('messages') }}" class="btn btn-outline-success btn-sm rounded-pill">Inbox</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-paperclip me-2"></i>Submissions</h5>
+                    <a href="{{ url_for('grades') }}" class="btn btn-sm btn-outline-primary rounded-pill">Open grading</a>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-2 align-items-end mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted">Student</label>
+                            <input type="text" name="sub_student" class="form-control form-control-sm" placeholder="Filter by student" value="{{ filter_sub_student or '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted">Assignment title</label>
+                            <input type="text" name="sub_assignment" class="form-control form-control-sm" placeholder="Filter by assignment" value="{{ filter_sub_assignment or '' }}">
+                        </div>
+                        <div class="col-md-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm rounded-pill flex-grow-1"><i class="fas fa-filter me-1"></i>Apply</button>
+                            <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill">Reset</a>
+                        </div>
+                    </form>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover table-saas align-middle">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Student</th>
+                                    <th>Assignment</th>
+                                    <th>Submitted</th>
+                                    <th>Status</th>
+                                    <th>File</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sub in submissions %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td><i class="fas fa-user-graduate me-1 text-muted"></i>{{ sub.student }}</td>
+                                    <td>{{ sub.assignment_title }}</td>
+                                    <td><small>{{ sub.submitted_on.strftime('%Y-%m-%d %H:%M') if sub.submitted_on else '—' }}</small></td>
+                                    <td>
+                                        {% if sub.graded %}
+                                        <span class="badge rounded-pill badge-status-graded"><i class="fas fa-check me-1"></i>Graded</span>
+                                        {% else %}
+                                        <span class="badge rounded-pill badge-status-pending text-dark"><i class="fas fa-clock me-1"></i>Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if sub.file_path or sub.file %}
+                                        <a href="{{ url_for('view_submission_file', submission_id=sub._id) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary rounded-pill me-1">
+                                            <i class="fas fa-external-link-alt me-1"></i>Open
+                                        </a>
+                                        <a href="{{ url_for('view_submission_file', submission_id=sub._id, download=1) }}" class="btn btn-sm btn-outline-secondary rounded-pill">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                        {% else %}
+                                        <span class="text-muted small">No file</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="6" class="text-center text-muted py-4">No submissions match your filters.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3"><i class="fas fa-plus-circle me-2"></i>Add course</h4>
+            <form method="POST" action="{{ url_for('courses') }}" class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <input type="text" name="course_name" class="form-control" placeholder="Course name" required>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-success rounded-pill w-100">Add</button>
+                </div>
+                <div class="col-md-2">
+                    <a href="{{ url_for('add_sample_data') }}" class="btn btn-info rounded-pill w-100 text-white">Sample data</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3"><i class="fas fa-list me-2"></i>Your assignments</h4>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover table-saas">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Title</th>
+                            <th>Course</th>
+                            <th>Due</th>
+                            <th>Attachment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assignment in assignments %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ assignment.title }}</td>
+                            <td><span class="badge bg-primary rounded-pill">{{ assignment.course }}</span></td>
+                            <td>{{ assignment.due_date.strftime('%Y-%m-%d') if assignment.due_date else 'N/A' }}</td>
+                            <td>
+                                {% if assignment.file_path %}
+                                <a href="{{ url_for('download_assignment_attachment', assignment_id=assignment._id, download=0) }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">
+                                    <i class="fas fa-file-download me-1"></i>View
+                                </a>
+                                {% else %}
+                                <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('assignments') }}" class="btn btn-sm btn-gradient rounded-pill">Manage</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center text-muted">No assignments yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3"><i class="fas fa-user-plus me-2"></i>Students & attendance</h4>
+            <form method="POST" action="{{ url_for('add_student') }}" class="row g-3 mb-3 align-items-end">
+                <div class="col-md-4">
+                    <input type="text" name="student_name" class="form-control" placeholder="Student name" required>
+                </div>
+                <div class="col-md-4">
+                    <input type="text" name="student_username" class="form-control" placeholder="Username" required>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary rounded-pill w-100">Add student</button>
+                </div>
+            </form>
+
+            <form method="POST" action="{{ url_for('mark_attendance') }}" class="row g-3 align-items-end mb-3">
+                <div class="col-md-4">
+                    <select name="student" class="form-select" required>
+                        {% for student in students %}
+                        <option value="{{ student.username }}">{{ student.username }}</option>
+                        {% else %}
+                        <option disabled>No students</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select name="course" class="form-select" required>
+                        {% for course in courses %}
+                        <option value="{{ course.name }}">{{ course.name }}</option>
+                        {% else %}
+                        <option disabled>No courses</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-select" required>
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-success rounded-pill w-100">Mark</button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover table-saas">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student</th>
+                            <th>Course</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for att in attendance %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ att.student }}</td>
+                            <td>{{ att.course }}</td>
+                            <td>{{ att.status }}</td>
+                            <td>{{ att.date }}</td>
+                            <td>
+                                <a href="{{ url_for('edit_attendance', attendance_id=att._id) }}" class="btn btn-sm btn-warning rounded-pill">Edit</a>
+                                <a href="{{ url_for('delete_attendance', attendance_id=att._id) }}" class="btn btn-sm btn-danger rounded-pill" onclick="return confirm('Delete?')">Delete</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center text-muted">No attendance records.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.glass-card-hover {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.glass-card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+}
+</style>
+{% endblock %}

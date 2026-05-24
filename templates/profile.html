@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">My Profile</h2>
+    <div class="card shadow p-4" style="max-width: 600px;">
+        <p><strong>Username:</strong> {{ user.username }}</p>
+        {% if user.email %}
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        {% endif %}
+        <p><strong>Password:</strong> ********</p>
+    </div>
+</div>
+{% endblock %}

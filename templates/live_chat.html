@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+
+{% block title %}Live Chat - Student Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0 text-gray-800">
+                    <i class="fas fa-comments me-2"></i>Live Chat
+                </h1>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-success" onclick="toggleNotifications()">
+                        <i class="fas fa-bell me-1"></i>Notifications
+                    </button>
+                    <button type="button" class="btn btn-outline-info" onclick="toggleDarkMode()">
+                        <i class="fas fa-moon me-1"></i>Dark Mode
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Chat Users List -->
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-users me-2"></i>Online Users
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for user in chat_users %}
+                        <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center chat-user" 
+                           data-user="{{ user.username }}" onclick="selectUser('{{ user.username }}')">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar me-3">
+                                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center" 
+                                         style="width: 40px; height: 40px;">
+                                        <span class="text-white fw-bold">{{ user.username[0].upper() }}</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">{{ user.name or user.username }}</h6>
+                                    <small class="text-muted">{{ user.role.title() }}</small>
+                                </div>
+                            </div>
+                            <span class="badge bg-success rounded-pill online-indicator" id="status-{{ user.username }}">Online</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="col-md-9">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-comment me-2"></i>
+                        <span id="chat-title">Select a user to start chatting</span>
+                    </h5>
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-light" onclick="clearChat()">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <button type="button" class="btn btn-light" onclick="toggleEmoji()">
+                            <i class="fas fa-smile"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Chat Messages -->
+                    <div class="chat-messages" id="chat-messages" style="height: 400px; overflow-y: auto; padding: 15px;">
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-comments fa-3x mb-3"></i>
+                            <p>Select a user from the list to start chatting</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Typing Indicator -->
+                    <div class="typing-indicator" id="typing-indicator" style="display: none; padding: 10px 15px; background-color: #f8f9fa;">
+                        <small class="text-muted">
+                            <i class="fas fa-circle fa-xs text-success me-1"></i>
+                            <span id="typing-user"></span> is typing...
+                        </small>
+                    </div>
+                </div>
+                
+                <!-- Message Input -->
+                <div class="card-footer">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="message-input" placeholder="Type your message..." disabled>
+                        <button class="btn btn-primary" type="button" id="send-button" onclick="sendMessage()" disabled>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Socket.IO -->
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<script>
+// Get JWT token from cookie or localStorage
+function getToken() {
+    // Try to get token from cookie first
+    const cookie = document.cookie.split(';').find(c => c.trim().startsWith('access_token='));
+    if (cookie) {
+        return cookie.split('=')[1].trim();
+    }
+    // Fallback to localStorage
+    return localStorage.getItem('access_token');
+}
+
+// Initialize Socket.IO connection with auth token
+const socket = io({
+    auth: {
+        token: getToken()
+    },
+    query: {
+        token: getToken()
+    }
+});
+
+let currentUser = null;
+let isTyping = false;
+let typingTimer = null;
+
+// Socket event listeners
+socket.on('connect', function() {
+    console.log('Connected to server');
+    updateConnectionStatus(true);
+});
+
+socket.on('disconnect', function() {
+    console.log('Disconnected from server');
+    updateConnectionStatus(false);
+});
+
+socket.on('new_message', function(data) {
+    displayMessage(data);
+});
+
+socket.on('user_typing', function(data) {
+    showTypingIndicator(data.user, data.is_typing);
+});
+
+socket.on('message_sent', function(data) {
+    console.log('Message sent:', data.message);
+});
+
+socket.on('error', function(data) {
+    console.error('Socket error:', data);
+    showAlert('error', data.message || 'Connection error occurred');
+});
+
+socket.on('connect_error', function(error) {
+    console.error('Connection error:', error);
+    updateConnectionStatus(false);
+    showAlert('error', 'Failed to connect to chat server');
+});
+
+// Chat functions
+function selectUser(username) {
+    currentUser = username;
+    document.getElementById('chat-title').textContent = `Chat with ${username}`;
+    document.getElementById('message-input').disabled = false;
+    document.getElementById('send-button').disabled = false;
+    
+    // Update UI
+    document.querySelectorAll('.chat-user').forEach(el => el.classList.remove('active'));
+    document.querySelector(`[data-user="${username}"]`).classList.add('active');
+    
+    // Clear chat messages
+    document.getElementById('chat-messages').innerHTML = '';
+    
+    // Load chat history (implement this)
+    loadChatHistory(username);
+}
+
+function sendMessage() {
+    const messageInput = document.getElementById('message-input');
+    const message = messageInput.value.trim();
+    
+    if (!message || !currentUser) return;
+    
+    // Send message via Socket.IO
+    socket.emit('send_message', {
+        recipient: currentUser,
+        message: message,
+        type: 'chat'
+    });
+    
+    // Clear input
+    messageInput.value = '';
+    
+    // Stop typing indicator
+    stopTyping();
+}
+
+function displayMessage(data) {
+    const chatMessages = document.getElementById('chat-messages');
+    const messageDiv = document.createElement('div');
+    
+    const isOwnMessage = data.sender === '{{ session.get('user') }}';
+    const messageClass = isOwnMessage ? 'text-end' : 'text-start';
+    
+    messageDiv.className = `message ${messageClass} mb-3`;
+    messageDiv.innerHTML = `
+        <div class="d-flex ${isOwnMessage ? 'justify-content-end' : 'justify-content-start'}">
+            <div class="message-bubble ${isOwnMessage ? 'bg-primary text-white' : 'bg-light'} p-3 rounded" style="max-width: 70%;">
+                <div class="message-content">${escapeHtml(data.message)}</div>
+                <div class="message-time text-muted small mt-1">
+                    ${new Date(data.timestamp).toLocaleTimeString()}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function showTypingIndicator(user, isTyping) {
+    const indicator = document.getElementById('typing-indicator');
+    const typingUser = document.getElementById('typing-user');
+    
+    if (isTyping && user !== '{{ session.get('user') }}') {
+        typingUser.textContent = user;
+        indicator.style.display = 'block';
+    } else {
+        indicator.style.display = 'none';
+    }
+}
+
+function startTyping() {
+    if (!isTyping && currentUser) {
+        isTyping = true;
+        socket.emit('typing', {
+            recipient: currentUser,
+            is_typing: true
+        });
+    }
+    
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(stopTyping, 1000);
+}
+
+function stopTyping() {
+    if (isTyping && currentUser) {
+        isTyping = false;
+        socket.emit('typing', {
+            recipient: currentUser,
+            is_typing: false
+        });
+    }
+}
+
+function clearChat() {
+    if (confirm('Are you sure you want to clear the chat?')) {
+        document.getElementById('chat-messages').innerHTML = '';
+    }
+}
+
+function toggleEmoji() {
+    // Implement emoji picker
+    alert('Emoji picker will be implemented');
+}
+
+function toggleNotifications() {
+    // Implement notification toggle
+    alert('Notification toggle will be implemented');
+}
+
+function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+    localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+}
+
+function updateConnectionStatus(connected) {
+    const statusElements = document.querySelectorAll('.online-indicator');
+    statusElements.forEach(el => {
+        el.textContent = connected ? 'Online' : 'Offline';
+        el.className = `badge ${connected ? 'bg-success' : 'bg-secondary'} rounded-pill online-indicator`;
+    });
+}
+
+function loadChatHistory(username) {
+    // Implement chat history loading
+    console.log('Loading chat history for:', username);
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Event listeners
+document.getElementById('message-input').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        sendMessage();
+    } else {
+        startTyping();
+    }
+});
+
+document.getElementById('message-input').addEventListener('blur', function() {
+    stopTyping();
+});
+
+// Load dark mode preference
+if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark-mode');
+}
+
+// Auto-scroll chat messages
+const chatMessages = document.getElementById('chat-messages');
+const observer = new MutationObserver(function(mutations) {
+    mutations.forEach(function(mutation) {
+        if (mutation.type === 'childList') {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    });
+});
+observer.observe(chatMessages, { childList: true });
+</script>
+
+<style>
+.chat-user.active {
+    background-color: #e3f2fd;
+}
+
+.message-bubble {
+    word-wrap: break-word;
+}
+
+.online-indicator {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.dark-mode {
+    background-color: #1a1a1a;
+    color: #ffffff;
+}
+
+.dark-mode .card {
+    background-color: #2d2d2d;
+    border-color: #444;
+}
+
+.dark-mode .list-group-item {
+    background-color: #2d2d2d;
+    border-color: #444;
+    color: #ffffff;
+}
+
+.dark-mode .bg-light {
+    background-color: #3d3d3d !important;
+    color: #ffffff;
+}
+</style>
+{% endblock %}

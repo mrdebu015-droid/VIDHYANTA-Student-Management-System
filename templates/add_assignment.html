@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Add Assignment{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">➕ Add New Assignment</h2>
+
+    <form action="{{ url_for('add_assignment') }}" method="POST" enctype="multipart/form-data" class="border p-4 rounded bg-light shadow-sm">
+        
+        <!-- Assignment Title -->
+        <div class="mb-3">
+            <label for="title" class="form-label">Assignment Title</label>
+            <input type="text" class="form-control" id="title" name="title" placeholder="Enter assignment title" required>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="3" placeholder="Write assignment details" required></textarea>
+        </div>
+
+        <!-- Due Date -->
+        <div class="mb-3">
+            <label for="due_date" class="form-label">Due Date</label>
+            <input type="date" class="form-control" id="due_date" name="due_date" required>
+        </div>
+
+        <!-- File Upload -->
+        <div class="mb-3">
+            <label for="file" class="form-label">Upload File (Optional)</label>
+            <input type="file" class="form-control" id="file" name="file">
+        </div>
+
+        <!-- Buttons -->
+        <div class="d-flex justify-content-between">
+            <a href="{{ url_for('teacher_assignments') }}" class="btn btn-secondary">⬅ Back</a>
+            <button type="submit" class="btn btn-primary">✅ Save Assignment</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

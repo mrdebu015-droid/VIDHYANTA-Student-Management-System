@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Advanced Student Management System with AI features, real-time chat, and analytics">
+    <meta name="keywords" content="student management, education, AI, analytics, chat">
+    <meta name="author" content="VIDHYANTA-Student management system">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#007bff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="StudentMS">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192x192.png') }}">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    
+    <title>{% block title %}VIDHYANTA-Student management system{% endblock %}</title>
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/advanced_style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Preload critical resources -->
+    <link rel="preload" href="{{ url_for('static', filename='css/advanced_style.css') }}" as="style">
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" as="style">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='icons/icon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='icons/icon-16x16.png') }}">
+</head>
+<body{% if session.get('user') %} class="user-session"{% endif %}>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark glass-nav shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">VIDHYANTA-Student management system</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                    {% if session.get('user') %}
+                        {% if session.get('role') == 'student' %}
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('student_dashboard') }}"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('assignments_student') }}"><i class="fas fa-tasks me-1"></i>Assignments</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('grades') }}"><i class="fas fa-chart-line me-1"></i>Grades</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('student_analytics') }}"><i class="fas fa-chart-bar me-1"></i>Analytics</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('student_planner') }}"><i class="fas fa-calendar-alt me-1"></i>Study Planner</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('student_achievements') }}"><i class="fas fa-trophy me-1"></i>Achievements</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('student_notes') }}"><i class="fas fa-sticky-note me-1"></i>Notes</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('resources') }}"><i class="fas fa-folder me-1"></i>Resources</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('live_chat') }}"><i class="fas fa-comments me-1"></i>Live Chat</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('messages') }}"><i class="fas fa-envelope me-1"></i>Messages</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('schedule') }}"><i class="fas fa-clock me-1"></i>Schedule</a></li>
+                        {% elif session.get('role') == 'teacher' %}
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('teacher_dashboard') }}"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('courses') }}"><i class="fas fa-book me-1"></i>Courses</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('assignments') }}"><i class="fas fa-tasks me-1"></i>Assignments</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('grades') }}"><i class="fas fa-chart-line me-1"></i>Grades</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('gradebook') }}"><i class="fas fa-book-open me-1"></i>Gradebook</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('resources') }}"><i class="fas fa-folder me-1"></i>Resources</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('live_chat') }}"><i class="fas fa-comments me-1"></i>Live Chat</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('messages') }}"><i class="fas fa-envelope me-1"></i>Messages</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('schedule') }}"><i class="fas fa-clock me-1"></i>Schedule</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('analytics') }}"><i class="fas fa-chart-bar me-1"></i>Analytics</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('advanced_analytics') }}"><i class="fas fa-brain me-1"></i>AI Analytics</a></li>
+                        {% endif %}
+                    {% endif %}
+
+                </ul>
+
+                <!-- Right side -->
+                <ul class="navbar-nav ms-auto">
+                    {% if session.get('user') and session.get('role') %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-1"></i>{{ session.get('user') }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ url_for('setup_2fa') }}"><i class="fas fa-shield-alt me-2"></i>Setup 2FA</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <button class="btn btn-outline-light btn-sm" onclick="toggleTheme()" title="Toggle Dark Mode">
+                                <i class="fas fa-moon" id="theme-icon"></i>
+                            </button>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}"><i class="fas fa-sign-in-alt me-1"></i>Login</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ url_for('register') }}"><i class="fas fa-user-plus me-1"></i>Register</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mt-3">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{{ 'exclamation-triangle' if category == 'danger' else 'info-circle' if category == 'info' else 'check-circle' if category == 'success' else 'exclamation-circle' }} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Content -->
+    <main class="container-fluid mt-4 site-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if session.get('user') %}
+    <div class="ai-chat-root">
+        <button type="button" class="ai-chat-fab" id="ai-chat-toggle" title="AI Assistant" aria-label="Open AI assistant" aria-expanded="false">
+            <i class="fas fa-robot" aria-hidden="true"></i>
+        </button>
+        <div class="ai-chat-panel" id="ai-chat-panel" aria-live="polite" role="dialog" aria-label="Study assistant chat">
+            <div class="ai-chat-header">
+                <div class="ai-chat-header-text">
+                    <strong class="d-block"><i class="fas fa-robot me-2"></i>Study Assistant</strong>
+                    <span class="ai-chat-sub">Gemini · Ask anything</span>
+                </div>
+                <button type="button" class="btn ai-chat-close-btn" id="ai-chat-close" aria-label="Close chat">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="ai-chat-messages-scroll">
+                <div class="ai-chat-messages" id="ai-chat-messages">
+                    <div class="ai-chat-row ai-chat-row-bot">
+                        <div class="ai-chat-bubble ai-chat-bubble-bot">Hi! Ask about deadlines, courses, or study tips.</div>
+                    </div>
+                </div>
+            </div>
+            <div id="ai-chat-loading" class="ai-chat-typing d-none" aria-busy="true">
+                <div class="ai-chat-typing-inner">
+                    <span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span>
+                </div>
+                <span class="ai-chat-typing-label">Thinking…</span>
+            </div>
+            <form id="ai-chat-form" class="ai-chat-form" autocomplete="off">
+                <input type="text" id="ai-chat-input" class="form-control ai-chat-input" placeholder="Message…" maxlength="2000" aria-label="Your message">
+                <button type="submit" class="btn ai-chat-send" id="ai-chat-send" title="Send" aria-label="Send message">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Footer -->
+    <footer class="footer-glass text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>VIDHYANTA-Student management system</h5>
+                    <p class="mb-0">Powered by AI, Real-time Communication, and Advanced Analytics</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">
+                        <i class="fas fa-code me-1"></i>
+                        Built with Flask, MongoDB, Socket.IO, and AI
+                    </p>
+                    <small class="text-muted">Version 2.0.0 - Advanced Edition</small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner-large">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-primary">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/advanced.js') }}"></script>
+    {% if session.get('user') %}
+    <script>window.CHATBOT_URL = {{ url_for('chatbot') | tojson }};</script>
+    {% endif %}
+    
+    <!-- Service Worker Registration -->
+    <script>
+        // Register service worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/static/sw.js')
+                    .then(function(registration) {
+                        console.log('ServiceWorker registration successful');
+                    })
+                    .catch(function(err) {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+
+        // Theme toggle functionality
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeIcon.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme');
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'fas fa-sun';
+            }
+        });
+
+        // Show loading overlay
+        function showLoading() {
+            document.getElementById('loading-overlay').style.display = 'flex';
+        }
+
+        // Hide loading overlay
+        function hideLoading() {
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toast-container');
+            const toastId = 'toast-' + Date.now();
+            
+            const toastHTML = `
+                <div class="toast" id="${toastId}" role="alert">
+                    <div class="toast-header">
+                        <i class="fas fa-${type === 'success' ? 'check-circle text-success' : type === 'error' ? 'exclamation-circle text-danger' : 'info-circle text-info'} me-2"></i>
+                        <strong class="me-auto">${type.charAt(0).toUpperCase() + type.slice(1)}</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">
+                        ${message}
+                    </div>
+                </div>
+            `;
+            
+            toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+            
+            const toastElement = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+            
+            // Remove toast element after it's hidden
+            toastElement.addEventListener('hidden.bs.toast', function() {
+                toastElement.remove();
+            });
+        }
+
+    </script>
+
+    <!-- Analytics (if enabled) -->
+    {% if config.GOOGLE_ANALYTICS_ID %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ config.GOOGLE_ANALYTICS_ID }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '{{ config.GOOGLE_ANALYTICS_ID }}');
+    </script>
+    {% endif %}
+</body>
+</html>

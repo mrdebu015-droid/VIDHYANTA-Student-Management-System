@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Gradebook{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📚 Gradebook</h2>
+        <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    {% if assignments %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Student</th>
+                    {% for assignment in assignments %}
+                    <th class="text-center">{{ assignment.title }}</th>
+                    {% endfor %}
+                    <th class="text-center">Average</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student_data in gradebook_data %}
+                <tr>
+                    <td>
+                        <strong>{{ student_data.student.name or student_data.student.username }}</strong>
+                        <br><small class="text-muted">{{ student_data.student.username }}</small>
+                    </td>
+                    {% for assignment in assignments %}
+                    <td class="text-center">
+                        {% if student_data.grades[assignment._id] %}
+                            <span class="badge {% if student_data.grades[assignment._id] >= 90 %}bg-success{% elif student_data.grades[assignment._id] >= 80 %}bg-primary{% elif student_data.grades[assignment._id] >= 70 %}bg-warning{% elif student_data.grades[assignment._id] >= 60 %}bg-info{% else %}bg-danger{% endif %}">
+                                {{ student_data.grades[assignment._id] }}%
+                            </span>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                    <td class="text-center">
+                        {% if student_data.average > 0 %}
+                            <strong class="{% if student_data.average >= 90 %}text-success{% elif student_data.average >= 80 %}text-primary{% elif student_data.average >= 70 %}text-warning{% elif student_data.average >= 60 %}text-info{% else %}text-danger{% endif %}">
+                                {{ student_data.average }}%
+                            </strong>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <h4>No assignments found</h4>
+        <p>Create some assignments first to use the gradebook.</p>
+        <a href="{{ url_for('assignments') }}" class="btn btn-primary">Create Assignment</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

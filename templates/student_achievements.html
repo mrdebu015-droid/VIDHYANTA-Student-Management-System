@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}My Achievements{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🏆 My Achievements</h2>
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- Achievement Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-trophy fa-3x text-warning mb-3"></i>
+                    <h3 class="text-warning">{{ achievements|selectattr('earned')|list|length }}</h3>
+                    <p class="text-muted">Achievements Earned</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-star fa-3x text-primary mb-3"></i>
+                    <h3 class="text-primary">{{ achievements|length }}</h3>
+                    <p class="text-muted">Total Available</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-percentage fa-3x text-success mb-3"></i>
+                    <h3 class="text-success">{{ "%.0f"|format((achievements|selectattr('earned')|list|length / achievements|length * 100) if achievements|length > 0 else 0) }}%</h3>
+                    <p class="text-muted">Completion Rate</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements Grid -->
+    <div class="row">
+        {% for achievement in achievements %}
+        <div class="col-md-4 col-sm-6 mb-4">
+            <div class="card h-100 {% if achievement.earned %}border-success{% else %}border-light{% endif %}">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        {% if achievement.earned %}
+                        <div class="achievement-earned">
+                            <span class="achievement-icon">{{ achievement.icon }}</span>
+                        </div>
+                        {% else %}
+                        <div class="achievement-locked">
+                            <span class="achievement-icon text-muted">{{ achievement.icon }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <h5 class="card-title {% if not achievement.earned %}text-muted{% endif %}">
+                        {{ achievement.name }}
+                    </h5>
+                    
+                    <p class="card-text {% if not achievement.earned %}text-muted{% endif %}">
+                        {{ achievement.description }}
+                    </p>
+                    
+                    {% if achievement.earned %}
+                    <span class="badge bg-success">
+                        <i class="fas fa-check"></i> Earned
+                    </span>
+                    {% else %}
+                    <span class="badge bg-secondary">
+                        <i class="fas fa-lock"></i> Locked
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Achievement Tips -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">💡 How to Earn Achievements</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>📚 Academic Achievements</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>Submit assignments on time</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Maintain good grades</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Complete all assignments</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>🎯 Engagement Achievements</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>Attend classes regularly</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Participate in discussions</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Use study planner effectively</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.achievement-earned {
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+.achievement-locked {
+    filter: grayscale(100%);
+    opacity: 0.5;
+}
+
+.achievement-icon {
+    font-size: 4rem;
+    display: block;
+}
+
+@keyframes glow {
+    from {
+        text-shadow: 0 0 10px #ffd700, 0 0 20px #ffd700, 0 0 30px #ffd700;
+    }
+    to {
+        text-shadow: 0 0 20px #ffd700, 0 0 30px #ffd700, 0 0 40px #ffd700;
+    }
+}
+
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}

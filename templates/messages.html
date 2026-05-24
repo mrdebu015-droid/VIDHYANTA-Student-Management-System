@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>💬 Messages</h2>
+        <a href="{{ url_for('teacher_dashboard') if session.get('role') == 'teacher' else url_for('student_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- Send Message Form -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>✉️ Send New Message</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('messages') }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">To:</label>
+                                <select name="recipient" class="form-select" required>
+                                    <option value="">Select recipient</option>
+                                    {% if session.get('role') == 'teacher' %}
+                                        {% for student in students %}
+                                        <option value="{{ student.username }}">{{ student.name or student.username }}</option>
+                                        {% endfor %}
+                                    {% else %}
+                                        {% for teacher in teachers %}
+                                        <option value="{{ teacher.username }}">{{ teacher.name or teacher.username }}</option>
+                                        {% endfor %}
+                                    {% endif %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Subject:</label>
+                                <input type="text" name="subject" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Message:</label>
+                                <textarea name="message" class="form-control" rows="4" required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">Send Message</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Received Messages -->
+        <div class="col-md-6">
+            <h4>📥 Received Messages</h4>
+            {% if received_messages %}
+            <div class="list-group">
+                {% for message in received_messages %}
+                <div class="list-group-item {% if not message.read %}list-group-item-primary{% endif %}">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">
+                            {% if not message.read %}<span class="badge bg-primary">New</span>{% endif %}
+                            {{ message.subject }}
+                        </h6>
+                        <small>{{ message.sent_on.strftime('%Y-%m-%d %H:%M') if message.sent_on else 'N/A' }}</small>
+                    </div>
+                    <p class="mb-1">From: {{ message.sender }}</p>
+                    <p class="mb-1">{{ message.message[:100] }}{% if message.message|length > 100 %}...{% endif %}</p>
+                    {% if not message.read %}
+                    <a href="{{ url_for('mark_message_read', message_id=message._id) }}" class="btn btn-sm btn-outline-primary">Mark as Read</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <p>No received messages.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sent Messages -->
+        <div class="col-md-6">
+            <h4>📤 Sent Messages</h4>
+            {% if sent_messages %}
+            <div class="list-group">
+                {% for message in sent_messages %}
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">{{ message.subject }}</h6>
+                        <small>{{ message.sent_on.strftime('%Y-%m-%d %H:%M') if message.sent_on else 'N/A' }}</small>
+                    </div>
+                    <p class="mb-1">To: {{ message.recipient }}</p>
+                    <p class="mb-1">{{ message.message[:100] }}{% if message.message|length > 100 %}...{% endif %}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <p>No sent messages.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

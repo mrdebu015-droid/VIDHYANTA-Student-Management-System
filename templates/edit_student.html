@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Edit Student{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h2 class="mb-4">Edit Student Details</h2>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                {% for message in messages %}
+                  <div class="alert alert-info">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form action="{{ url_for('students.update_student', student_id=student.id) }}" method="POST" enctype="multipart/form-data">
+
+                        <!-- Full Name -->
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ student.name }}" required>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ student.email }}" required>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="text" class="form-control" id="phone" name="phone" value="{{ student.phone }}">
+                        </div>
+
+                        <!-- Course Enrollment -->
+                        <div class="mb-3">
+                            <label for="course" class="form-label">Course</label>
+                            <select class="form-select" id="course" name="course_id" required>
+                                {% for course in courses %}
+                                    <option value="{{ course.id }}" {% if course.id == student.course_id %} selected {% endif %}>
+                                        {{ course.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Profile Picture -->
+                        <div class="mb-3">
+                            <label for="profile_pic" class="form-label">Profile Picture</label>
+                            <input type="file" class="form-control" id="profile_pic" name="profile_pic">
+                            {% if student.profile_pic %}
+                                <small class="text-muted">Current: {{ student.profile_pic }}</small><br>
+                                <img src="{{ url_for('static', filename='uploads/' ~ student.profile_pic) }}" alt="Profile Picture" class="img-thumbnail mt-2" width="100">
+                            {% endif %}
+                        </div>
+
+                        <!-- Status -->
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select class="form-select" id="status" name="status" required>
+                                <option value="active" {% if student.status == 'active' %} selected {% endif %}>Active</option>
+                                <option value="inactive" {% if student.status == 'inactive' %} selected {% endif %}>Inactive</option>
+                            </select>
+                        </div>
+
+                        <!-- Submit & Cancel -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('students.view_students') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-success">Update Student</button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

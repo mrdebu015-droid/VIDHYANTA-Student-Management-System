@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Manage Attendance{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Manage Attendance</h2>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Select Course & Date -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <form method="GET" action="{{ url_for('attendance.teacher_attendance') }}">
+                <div class="input-group">
+                    <select class="form-select" name="course_id" required>
+                        <option value="">Select Course</option>
+                        {% for course in courses %}
+                            <option value="{{ course.id }}" {% if course.id == selected_course %} selected {% endif %}>
+                                {{ course.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <input type="date" class="form-control" name="date" value="{{ selected_date }}" required>
+                    <button class="btn btn-primary" type="submit">View Students</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if students %}
+    <!-- Attendance Table -->
+    <div class="row">
+        <div class="col-12">
+            <form method="POST" action="{{ url_for('attendance.mark_attendance', course_id=selected_course) }}">
+                <input type="hidden" name="date" value="{{ selected_date }}">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ student.name }}</td>
+                                <td>{{ student.email }}</td>
+                                <td>
+                                    <select class="form-select" name="attendance[{{ student.id }}]">
+                                        <option value="present" {% if student.attendance_status == 'present' %} selected {% endif %}>Present</option>
+                                        <option value="absent" {% if student.attendance_status == 'absent' %} selected {% endif %}>Absent</option>
+                                        <option value="late" {% if student.attendance_status == 'late' %} selected {% endif %}>Late</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-end mt-3">
+                    <button type="submit" class="btn btn-success">Save Attendance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% else %}
+        {% if selected_course %}
+        <div class="alert alert-warning">No students enrolled in this course or no students found.</div>
+        {% endif %}
+    {% endif %}
+
+    <!-- View Past Attendance Records -->
+    {% if past_attendance %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <h4>Past Attendance Records</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Student</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Course</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in past_attendance %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ record.student_name }}</td>
+                            <td>{{ record.date.strftime('%d-%m-%Y') }}</td>
+                            <td>{{ record.status | capitalize }}</td>
+                            <td>{{ record.course_name }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Study Planner{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📅 Study Planner</h2>
+        <a href="{{ url_for('student_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- Add Task Form -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">➕ Add New Study Task</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('student_planner') }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Task Title:</label>
+                                <input type="text" name="title" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Course:</label>
+                                <select name="course" class="form-select">
+                                    <option value="">Select Course (Optional)</option>
+                                    {% for course in courses %}
+                                    <option value="{{ course.name }}">{{ course.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Due Date:</label>
+                                <input type="date" name="due_date" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Priority:</label>
+                                <select name="priority" class="form-select">
+                                    <option value="low">Low</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="high">High</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description:</label>
+                                <textarea name="description" class="form-control" rows="3" placeholder="Task description..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">Add Task</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tasks List -->
+    <div class="row">
+        <div class="col-12">
+            <h4>📋 My Study Tasks</h4>
+            {% if tasks %}
+            <div class="row">
+                {% for task in tasks %}
+                <div class="col-md-6 mb-3">
+                    <div class="card {% if task.completed %}border-success{% elif task.priority == 'high' %}border-danger{% elif task.priority == 'medium' %}border-warning{% else %}border-info{% endif %}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title {% if task.completed %}text-decoration-line-through text-muted{% endif %}">
+                                    {{ task.title }}
+                                </h6>
+                                <div>
+                                    {% if task.priority == 'high' %}
+                                        <span class="badge bg-danger">High</span>
+                                    {% elif task.priority == 'medium' %}
+                                        <span class="badge bg-warning">Medium</span>
+                                    {% else %}
+                                        <span class="badge bg-info">Low</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            {% if task.description %}
+                            <p class="card-text text-muted">{{ task.description }}</p>
+                            {% endif %}
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    {% if task.course %}
+                                    <span class="badge bg-primary me-2">{{ task.course }}</span>
+                                    {% endif %}
+                                    <small class="text-muted">
+                                        Due: {{ task.due_date.strftime('%Y-%m-%d') if task.due_date else 'No date' }}
+                                    </small>
+                                </div>
+                                
+                                {% if not task.completed %}
+                                <a href="{{ url_for('complete_study_task', task_id=task._id) }}" class="btn btn-success btn-sm">
+                                    <i class="fas fa-check"></i> Complete
+                                </a>
+                                {% else %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check"></i> Completed
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                <h5>📅 No study tasks yet</h5>
+                <p>Add your first study task to get organized!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Schedule{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📅 Schedule & Events</h2>
+        <a href="{{ url_for('teacher_dashboard') if session.get('role') == 'teacher' else url_for('student_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    {% if session.get('role') == 'teacher' %}
+    <!-- Add Event Form -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>➕ Add New Event</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('schedule') }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Event Title:</label>
+                                <input type="text" name="title" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Course:</label>
+                                <select name="course" class="form-select">
+                                    <option value="">Select Course (Optional)</option>
+                                    {% for course in courses %}
+                                    <option value="{{ course.name }}">{{ course.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date:</label>
+                                <input type="date" name="date" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Time:</label>
+                                <input type="time" name="time" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description:</label>
+                                <textarea name="description" class="form-control" rows="3" placeholder="Event description..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">Add Event</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Events List -->
+    <div class="row">
+        <div class="col-12">
+            <h4>📋 Upcoming Events</h4>
+            {% if events %}
+            <div class="row">
+                {% for event in events %}
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="card-title">{{ event.title }}</h5>
+                                    {% if event.course %}
+                                    <span class="badge bg-primary mb-2">{{ event.course }}</span>
+                                    {% endif %}
+                                    <p class="card-text">{{ event.description or 'No description provided.' }}</p>
+                                </div>
+                                <div class="text-end">
+                                    <small class="text-muted">
+                                        {{ event.date }}<br>
+                                        {{ event.time }}
+                                    </small>
+                                </div>
+                            </div>
+                            {% if event.created_by == session.get('user') %}
+                            <div class="mt-2">
+                                <small class="text-muted">Created by you</small>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                <h5>📅 No events scheduled</h5>
+                {% if session.get('role') == 'teacher' %}
+                <p>Add some events to your schedule to get started.</p>
+                {% else %}
+                <p>No events have been scheduled yet.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

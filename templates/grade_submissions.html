@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Grades & Submissions{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Grades & Submissions</h2>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Select Course -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <form method="GET" action="{{ url_for('grades.grade_submission') }}">
+                <div class="input-group">
+                    <select class="form-select" name="course_id" required>
+                        <option value="">Select Course</option>
+                        {% for course in courses %}
+                            <option value="{{ course.id }}" {% if course.id == selected_course %} selected {% endif %}>
+                                {{ course.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-primary" type="submit">View Grades</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if submissions %}
+    <!-- Submissions Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Assignment</th>
+                            <th>Course</th>
+                            <th>Submission Date</th>
+                            <th>Status</th>
+                            <th>Grade</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sub in submissions %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ sub.assignment_title }}</td>
+                            <td>{{ sub.course_name }}</td>
+                            <td>{{ sub.submitted_on.strftime('%d-%m-%Y %H:%M') }}</td>
+                            <td>
+                                {% if sub.submitted %}
+                                    <span class="badge bg-success">Submitted</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if sub.grade %}
+                                    {{ sub.grade }}
+                                {% else %}
+                                    <span class="text-muted">Not graded</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if sub.submitted %}
+                                    <a href="#" class="btn btn-secondary btn-sm">Download</a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+        {% if selected_course %}
+        <div class="alert alert-warning">No submissions found for this course.</div>
+        {% endif %}
+    {% endif %}
+
+</div>
+{% endblock %}

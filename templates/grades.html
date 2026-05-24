@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Manage Grades{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Manage Grades</h2>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Select Course -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <form method="GET" action="{{ url_for('grades') }}">
+                <div class="input-group">
+                    <select class="form-select" name="course_id" required>
+                        <option value="">Select Course</option>
+                        {% for course in courses %}
+                            <option value="{{ course.id }}" {% if course.id == selected_course %} selected {% endif %}>
+                                {{ course.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-primary" type="submit">View Students</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if students %}
+    <!-- Students Table -->
+    <div class="row">
+        <div class="col-12">
+            <form method="POST" action="{{ url_for('grades.update_grades', course_id=selected_course) }}">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Current Grade</th>
+                                <th>Update Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ student.name }}</td>
+                                <td>{{ student.email }}</td>
+                                <td>
+                                    {% if student.grade %}
+                                        {{ student.grade }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control" name="grades[{{ student.id }}]" value="{{ student.grade or '' }}" placeholder="Enter grade">
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-end mt-3">
+                    <button type="submit" class="btn btn-success">Save Grades</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% else %}
+        {% if selected_course %}
+        <div class="alert alert-warning">No students found in this course.</div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

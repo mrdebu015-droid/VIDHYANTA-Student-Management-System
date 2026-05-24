@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Edit Note{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>✏️ Edit Note</h2>
+        <a href="{{ url_for('student_notes') }}" class="btn btn-secondary">Back to Notes</a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Update Your Note</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('edit_student_note', note_id=note._id) }}">
+                        <div class="mb-3">
+                            <label class="form-label">Note Title:</label>
+                            <input type="text" name="title" class="form-control" value="{{ note.title }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Course:</label>
+                            <select name="course" class="form-select">
+                                <option value="">Select Course (Optional)</option>
+                                {% for course in courses %}
+                                <option value="{{ course.name }}" {% if course.name == note.course %}selected{% endif %}>{{ course.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Content:</label>
+                            <textarea name="content" class="form-control" rows="8" required>{{ note.content }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Tags (comma-separated):</label>
+                            <input type="text" name="tags" class="form-control" value="{{ note.tags|join(', ') if note.tags else '' }}" placeholder="e.g., important, exam, homework">
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('student_notes') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Update Note</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
