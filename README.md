@@ -15,7 +15,6 @@ The main objective of the project is to reduce manual work in student management
 * HTML5
 * CSS3
 * JavaScript
-* React.js
 
 ## Backend
 
